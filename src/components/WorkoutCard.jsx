@@ -1,8 +1,12 @@
-
 import { Link } from 'react-router-dom';
 import { CalendarDays, Clock, CheckCircle2 } from 'lucide-react';
 import { useWorkouts } from '../contexts/WorkoutContext';
 
+/**
+ * Displays an individual workout and its available actions.
+ *
+ * @param {{ workout: import('../types/workout').Workout }} props
+ */
 function WorkoutCard({ workout }) {
   const { toggleWorkout, deleteWorkout } = useWorkouts();
 
@@ -10,6 +14,7 @@ function WorkoutCard({ workout }) {
     <article className="workout-card">
       <div className="card-top">
         <span className="type-badge">{workout.type}</span>
+
         <span className={workout.completed ? 'status done' : 'status'}>
           {workout.completed ? 'Completed' : 'Upcoming'}
         </span>
@@ -22,6 +27,7 @@ function WorkoutCard({ workout }) {
           <CalendarDays size={17} />
           {workout.date}
         </span>
+
         <span>
           <Clock size={17} />
           {workout.duration} minutes
@@ -29,11 +35,15 @@ function WorkoutCard({ workout }) {
       </div>
 
       <div className="card-actions">
-        <Link className="btn btn-secondary" to={`/workouts/${workout.id}`}>
+        <Link
+          className="btn btn-secondary"
+          to={`/workouts/${workout.id}`}
+        >
           View Details
         </Link>
 
         <button
+          type="button"
           className="btn btn-primary"
           onClick={() => toggleWorkout(workout.id)}
         >
@@ -42,6 +52,7 @@ function WorkoutCard({ workout }) {
         </button>
 
         <button
+          type="button"
           className="btn btn-danger"
           onClick={() => deleteWorkout(workout.id)}
         >

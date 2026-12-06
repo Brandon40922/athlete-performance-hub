@@ -93,9 +93,36 @@ The application is deployed using Vercel.
 Live Website:
 https://athlete-performance-hub-one.vercel.app
 
+
 ## Screenshots
 
-Add screenshots of the dashboard, workouts page, and team page here.
+### Dashboard
+
+The dashboard provides an overview of workout progress,
+training statistics, and live weather conditions.
+
+![Dashboard](screenshots/dashboard.png)
+
+### Workout Management
+
+Athletes can create, complete, reopen, delete, and
+filter their workouts.
+
+![Workout Management](screenshots/workouts.png)
+
+### Workout Creation Form
+
+The workout form includes input validation,
+accessible controls, and submission feedback.
+
+![Workout Creation Form](screenshots/workout-form.png)
+
+### Team Overview
+
+The team page displays sample team information.
+
+![Team Overview](screenshots/team.png)
+
 
 ## Known Limitations
 
