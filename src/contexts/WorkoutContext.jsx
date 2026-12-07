@@ -19,6 +19,7 @@ import {
 const WorkoutContext = createContext(
   /** @type {WorkoutContextValue | null} */ (null)
 );
+
 const STORAGE_KEY = 'athlete-workouts';
 
 /** @type {Workout[]} */
@@ -53,8 +54,16 @@ const starterWorkouts = [
 ];
 
 /**
- * Validates workout data restored from browser storage.
- *
+ * @param {string} [userId]
+ * @returns {string}
+ */
+export function getWorkoutStorageKey(userId) {
+  return userId
+    ? `${STORAGE_KEY}:${userId}`
+    : STORAGE_KEY;
+}
+
+/**
  * @param {unknown} value
  * @returns {value is Workout}
  */
@@ -63,7 +72,8 @@ function isValidWorkout(value) {
     return false;
   }
 
-  const workout = /** @type {Record<string, unknown>} */ (value);
+  const workout =
+    /** @type {Record<string, unknown>} */ (value);
 
   return (
     typeof workout.id === 'string' &&
@@ -78,50 +88,70 @@ function isValidWorkout(value) {
   );
 }
 
-/** @returns {Workout[]} */
-function loadWorkouts() {
+/**
+ * @param {string} storageKey
+ * @returns {Workout[]}
+ */
+function loadWorkouts(storageKey) {
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(storageKey);
 
-    if (!saved) {
-      return starterWorkouts;
+    if (saved !== null) {
+      const parsed = JSON.parse(saved);
+
+      if (
+        Array.isArray(parsed) &&
+        parsed.every(isValidWorkout)
+      ) {
+        return parsed;
+      }
     }
-
-    const parsed = JSON.parse(saved);
-
-    if (
-      Array.isArray(parsed) &&
-      parsed.every(isValidWorkout)
-    ) {
-      return parsed;
-    }
-
-    return starterWorkouts;
   } catch {
-    return starterWorkouts;
+    console.warn('Unable to load saved workouts.');
   }
+
+  return starterWorkouts.map(workout => ({
+    ...workout,
+  }));
 }
 
 /**
- * Provides shared workout state throughout the application.
- *
- * @param {{ children: import('react').ReactNode }} props
+ * @param {{
+ *   children: import('react').ReactNode,
+ *   userId?: string
+ * }} props
  */
-export function WorkoutProvider({ children }) {
-  const [workouts, setWorkouts] = useState(loadWorkouts);
+export function WorkoutProvider({ children, userId }) {
+  const storageKey = getWorkoutStorageKey(userId);
 
-  // Persist workout changes without introducing side effects
-  // inside React state updater functions.
+  return (
+    <WorkoutStore key={storageKey} storageKey={storageKey}>
+      {children}
+    </WorkoutStore>
+  );
+}
+
+/**
+ * @param {{
+ *   children: import('react').ReactNode,
+ *   storageKey: string
+ * }} props
+ */
+function WorkoutStore({ children, storageKey }) {
+  const [workouts, setWorkouts] = useState(
+    () => loadWorkouts(storageKey)
+  );
+
   useEffect(() => {
     try {
       localStorage.setItem(
-        STORAGE_KEY,
+        storageKey,
         JSON.stringify(workouts)
       );
     } catch {
-      console.warn('Unable to save workouts locally.');
+      console.warn('Unable to save workouts.');
     }
-  }, [workouts]);
+  }, [workouts, storageKey]);
 
   /** @param {NewWorkout} workout */
   function addWorkout(workout) {
@@ -177,7 +207,7 @@ export function useWorkouts() {
 
   if (!context) {
     throw new Error(
-      'useWorkouts must be used inside WorkoutProvider'
+      'useWorkouts must be used within a WorkoutProvider.'
     );
   }
 

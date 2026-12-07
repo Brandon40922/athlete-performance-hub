@@ -25,3 +25,18 @@ dist-ssr
 
 # Test coverage
 coverage/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Deployment
+.vercel/
+
+# Test coverage
+coverage/
+
+# Dependencies and builds
+node_modules/
+dist/

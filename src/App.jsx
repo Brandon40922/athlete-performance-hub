@@ -1,11 +1,16 @@
-
 import { Routes, Route } from 'react-router-dom';
+
 import Header from './components/Header';
+import ProtectedRoute from './components/ProtectedRoute';
+
 import Dashboard from './pages/Dashboard';
 import Workouts from './pages/Workouts';
 import WorkoutDetails from './pages/WorkoutDetails';
 import Team from './pages/Team';
 import NotFound from './pages/NotFound';
+import Login from './pages/Login';
+import Register from './pages/Register';
+
 import './App.css';
 
 function App() {
@@ -13,22 +18,44 @@ function App() {
     <div className="app">
       <Header />
 
-      <main>
+      <main className="main-content">
         <Routes>
-          <Route path="/" element={<Dashboard />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/workouts" element={<Workouts />} />
-          <Route path="/workouts/:workoutId" element={<WorkoutDetails />} />
-          <Route path="/team" element={<Team />} />
+          {/* Public routes */}
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+
+          {/* Protected routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<Dashboard />} />
+
+            <Route
+              path="/dashboard"
+              element={<Dashboard />}
+            />
+
+            <Route
+              path="/workouts"
+              element={<Workouts />}
+            />
+
+            <Route
+              path="/workouts/:workoutId"
+              element={<WorkoutDetails />}
+            />
+
+            <Route path="/team" element={<Team />} />
+          </Route>
+
+          {/* Page not found */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
 
-      <footer className="site-footer">
+      <footer className="footer">
         <p>
-          Athlete Performance Hub © {new Date().getFullYear()}
+          © {new Date().getFullYear()} Athlete Performance Hub.
+          All rights reserved.
         </p>
-        <p>Train Smarter. Perform Better.</p>
       </footer>
     </div>
   );

@@ -1,12 +1,20 @@
-
 import '@testing-library/jest-dom/vitest';
-import { afterEach, beforeEach } from 'vitest';
+
+import {
+  beforeEach,
+  afterEach,
+} from 'vitest';
+
 import { cleanup } from '@testing-library/react';
 
 beforeEach(() => {
-  localStorage.clear();
+  if (typeof window !== 'undefined') {
+    window.localStorage.clear();
+  }
 });
 
 afterEach(() => {
-  cleanup();
+  if (typeof document !== 'undefined') {
+    cleanup();
+  }
 });
